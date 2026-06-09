@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حاسبة اللفل</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+
+    background:
+    linear-gradient(135deg,#87CEEB,#4facfe,#00c6ff,#87CEFA);
+    background-size:400% 400%;
+    animation:bg 12s ease infinite;
+}
+
+@keyframes bg{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+.cloud{
+    position:absolute;
+    background:rgba(255,255,255,.35);
+    border-radius:100px;
+    filter:blur(10px);
+}
+
+.c1{
+    width:250px;
+    height:80px;
+    top:10%;
+    left:5%;
+    animation:float1 30s linear infinite;
+}
+
+.c2{
+    width:350px;
+    height:100px;
+    bottom:20%;
+    right:10%;
+    animation:float2 40s linear infinite;
+}
+
+@keyframes float1{
+    from{transform:translateX(-300px);}
+    to{transform:translateX(1500px);}
+}
+
+@keyframes float2{
+    from{transform:translateX(300px);}
+    to{transform:translateX(-1500px);}
+}
+
+.card{
+    width:500px;
+    max-width:95%;
+    backdrop-filter:blur(20px);
+    background:rgba(255,255,255,.15);
+    border:1px solid rgba(255,255,255,.3);
+    border-radius:30px;
+    padding:30px;
+    box-shadow:
+    0 8px 32px rgba(0,0,0,.15);
+}
+
+h1{
+    text-align:center;
+    color:white;
+    margin-bottom:25px;
+    font-size:32px;
+}
+
+.input-group{
+    margin-bottom:15px;
+}
+
+label{
+    color:white;
+    display:block;
+    margin-bottom:8px;
+    font-weight:bold;
+}
+
+input{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:15px;
+    outline:none;
+    background:rgba(255,255,255,.25);
+    color:white;
+    font-size:16px;
+}
+
+input::placeholder{
+    color:#e8f6ff;
+}
+
+button{
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:15px;
+    cursor:pointer;
+    font-size:18px;
+    font-weight:bold;
+    margin-top:10px;
+
+    background:white;
+    color:#2196f3;
+
+    transition:.3s;
+}
+
+button:hover{
+    transform:translateY(-3px);
+    box-shadow:0 10px 25px rgba(0,0,0,.15);
+}
+
+.result{
+    margin-top:20px;
+    display:none;
+
+    background:rgba(255,255,255,.18);
+    border-radius:20px;
+    padding:20px;
+
+    color:white;
+}
+
+.result h2{
+    margin-bottom:15px;
+}
+
+.line{
+    margin:8px 0;
+    font-size:17px;
+}
+
+.final{
+    margin-top:15px;
+    text-align:center;
+    font-size:28px;
+    font-weight:bold;
+    color:#fff;
+}
+</style>
+</head>
+<body>
+
+<div class="cloud c1"></div>
+<div class="cloud c2"></div>
+
+<div class="card">
+
+<h1>☁️ حاسبة اللفل
+</h1>
+
+<h4>
+    | created by sayer alshreef 
+</h4>
+
+<h4>
+    dis: i69s
+</h4>
+
+
+<div class="input-group">
+<label>اللفل الحالي</label>
+<input type="number" id="currentLevel">
+</div>
+
+<div class="input-group">
+<label>اللفل المطلوب</label>
+<input type="number" id="targetLevel">
+</div>
+
+<div class="input-group">
+<label>الخبرة لكل حبة</label>
+<input type="number" id="xpPerItem">
+</div>
+
+<div class="input-group">
+<label>كمية الحمولة</label>
+<input type="number" id="cargoAmount">
+</div>
+
+<button onclick="calculate()">
+حساب النتيجة
+</button>
+
+<div class="result" id="result"></div>
+
+</div>
+
+<script>
+
+const rankXP = {
+1:0,2:800,3:2100,4:3800,5:6100,
+6:9500,7:12500,8:16000,9:19800,10:24000,
+11:28500,12:33400,13:38700,14:44200,15:50200,
+16:56400,17:63000,18:69900,19:77100,20:84700,
+21:92500,22:100700,23:109200,24:118000,25:127100,
+26:136500,27:146200,28:156200,29:166500,30:177100,
+31:188000,32:199200,33:210700,34:222400,35:234500,
+36:246800,37:259400,38:272300,39:285500,40:299000,
+41:312700,42:326800,43:341000,44:355600,45:370500,
+46:385600,47:401000,48:416600,49:432600,50:448800,
+51:465200,52:482000,53:499000,54:516300,55:533800,
+56:551600,57:569600,58:588000,59:606500,60:625400,
+61:644500,62:663800,63:683400,64:703300,65:723400,
+66:743800,67:764500,68:785400,69:806500,70:827900,
+71:849600,72:871500,73:893600,74:916000,75:938700,
+76:961600,77:984700,78:1008100,79:1031800,80:1055700,
+81:1079800,82:1104200,83:1128800,84:1153700,85:1178800,
+86:1204200,87:1229800,88:1255600,89:1281700,90:1308100,
+91:1334600,92:1361400,93:1388500,94:1415800,95:1443300,
+96:1471100,97:1499100,98:1527300,99:1555800,100:1584350
+};
+
+function calculate(){
+
+const current = Number(document.getElementById("currentLevel").value);
+const target = Number(document.getElementById("targetLevel").value);
+const xpItem = Number(document.getElementById("xpPerItem").value);
+const cargo = Number(document.getElementById("cargoAmount").value);
+
+if(!rankXP[current] || !rankXP[target]){
+    alert("اللفل غير موجود");
+    return;
+}
+
+const neededXP = rankXP[target] - rankXP[current];
+
+const cargoXP = xpItem * cargo;
+
+const fullCargo = Math.floor(neededXP / cargoXP);
+
+const remainXP = neededXP - (fullCargo * cargoXP);
+
+const extraItems = remainXP > 0
+? Math.ceil(remainXP / xpItem)
+: 0;
+
+document.getElementById("result").style.display="block";
+
+document.getElementById("result").innerHTML=`
+<h2>📊 النتائج</h2>
+
+<div class="line">الخبرة المطلوبة: ${neededXP.toLocaleString()}</div>
+
+<div class="line">خبرة الحمولة الواحدة: ${cargoXP.toLocaleString()}</div>
+
+<div class="line">عدد الموانئ الكاملة: ${fullCargo}</div>
+
+<div class="line">الحبات الإضافية: ${extraItems}</div>
+
+<div class="final">
+${fullCargo} ميناء + ${extraItems} حبة
+</div>
+`;
+}
+ 
+</script>
+
+</body>
+</html>
